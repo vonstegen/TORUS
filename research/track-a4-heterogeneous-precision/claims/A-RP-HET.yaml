@@ -74,3 +74,20 @@ conclusion: "DECIDED FAIL at EXP-A4-001. The mechanism for retaining
   ternary damage binds, and INT8 has no margin to absorb the
   protected-layer signal. A4 closes quickly. No rescue experiments
   authorized."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  CONFIRMED_NEGATIVE
+architectural_effect: |
+  NOT_SUPPORTED — EXP-A4-001 (3 seeds × 500 steps, ~5 GPU-h, hostile discovery) closed quickly as designed. Protected-layer signal is real (+11σ sd-of-diff vs uniform ternary on wikitext, reproducible across 3 seeds) but the rest of the ternary regime is the binding constraint (arc/lamb at random-tier; INT8 is essentially lossless vs FP16 at matched cost). A coarse one-protected-FP16-layer design does not produce a competitive architecture. Track C (channel- or group-level mixed precision under a learned mask) is the v2 successor and is not falsified by A-RP-HET.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "single protected layer (model.layers.0.mlp.down_proj); uniform ternary elsewhere"
+  damage: "D5 (TWN catastrophic on the protected layer; uniform ternary elsewhere; INT8 baseline comparator)"
+  severity: "A4-001 settings: hetero beats uniform ternary but loses to INT8 by 60-100σ on every metric"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    A-RP-HET tested only the coarsest mixed-precision design; finer-grained allocation (channel / group / outlier columns) is a v2 line (V2-MP-*), not falsified by this claim.

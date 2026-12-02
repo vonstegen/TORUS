@@ -20,3 +20,20 @@ history:
     transition: "-> UNTESTED"
     cause: "registered per RPM proposal acceptance. Stage 2 family: EXP-RPM-Lxx (discovery + confirmation tiers)."
 conclusion: ""
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  UNRESOLVED
+architectural_effect: |
+  PARTIAL_CONSTRAINTS_NO_PASS — experimental evidence constrains the claim but does not satisfy its registered PASS rule. Per OPERATING-PLAN §3, claim definitions are NOT altered to fit available evidence. The verdict (UNRESOLVED) preserves the registered PASS/FAIL thresholds for any future v2 work that may address them under a different cost vector or site choice.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "model.layers.0.mlp.down_proj (Stage 1/1.5/2/4/5 all at this site; NO_SECOND_SITE in Stage 2 discovery)"
+  damage: "TWN (Stage 1/1.5/2/4); Gaussian (Stage 2 v2/v3/v4 L15; Stage 3 v1 magnitude comparison); D5p catastrophic held-out (Stage 4)"
+  severity: "Stage 1 thr [0.0, 1.0]; Stage 1.5 ppl [88.31, 697.29]; Stage 2 v6 thr [0.6, 1.0]; Stage 4 D5p thr 0.6"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    UNTESTED is historically accurate but ambiguous (could mean 'never run' or 'no rule met'); UNRESOLVED preserves the distinction while flagging that the registered threshold was not satisfied by any executed evidence.

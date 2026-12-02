@@ -5,6 +5,33 @@ See `EXP-TEMPLATE.yaml` for the record format and `../OPERATING-PLAN.md`
 for the lifecycle. Decision labels per v2: `PASS` / `FAIL` / `INVALID` /
 `CONTINUE` (an F grade is a useful result; `INVALID` must be rerun cleanly).
 
+# V1-CLOSURE SUMMARY (added 2026-09-02 at v1 close; see TORUS-V1-FINAL-REPORT.md)
+#
+# Compact terminal disposition for all 13 v1 claims. The full historical
+# record follows below; this block is the front-facing entry point.
+#
+# Full one-row-per-claim register: research/V1-CLAIM-REGISTER.md
+# Per-experiment evidence map: research/V1-EXPERIMENT-LEDGER.yaml
+#
+# V1 DISPOSITIONS (13 claims):
+#   CONFIRMED_POSITIVE_NARROW  (1): A-RP-002   (site-local; decomposed into A-RP-TSP + A-RP-LRN)
+#   CONFIRMED_NEGATIVE         (4): A-RP-001, A-RP-003, A-RP-HET, A-RP-HAD
+#   REGIME_CONDITIONAL         (2): A-RP-LRN, A-RP-TSP  (positive at AF2-D TWN; null/inverted elsewhere)
+#   UNRESOLVED                 (6): RPM-001..006        (partial constraints; registered thresholds unmet)
+#
+# Invalid runs (e.g., EXP-AF-006 INVALID; 3 of 4 EXP-A-H1 runs INVALID) are preserved in the
+# V1-EXPERIMENT-LEDGER with SCIENTIFIC_EVIDENCE=false, ENGINEERING_EVIDENCE=true; they are the
+# program's debugging record and contributed to the AF8 governance instruments but do not
+# count toward scientific aggregates.
+#
+# EXP-RPM-B1 and STAGE3-V1-FREEZE-EXCEPTION-SPEC.md are PROPOSED but never executed;
+# cited in the closure report under "experiments designed but not run."
+#
+# Decision labels per v2 (PASS / FAIL / INVALID / CONTINUE) remain immutable for each
+# experiment below; the v1 closure layer is additive, not a rewrite of history.
+# ----------------------------------------------------------------------------
+`CONTINUE` (an F grade is a useful result; `INVALID` must be rerun cleanly).
+
 **Claims** (the program beliefs under test) live in
 `../track-a-residual-ternary/residual-falsification/claims/` (Track A-F
 falsification suite), `research/residual-pareto/claims/` (RPM program),

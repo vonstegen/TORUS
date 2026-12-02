@@ -25,3 +25,20 @@ history:
     transition: "PROVISIONAL_FAIL -> CONFIRMED_FAIL"
     cause: "EXP-AF-004-R DECIDED REPRODUCED under AF8 governance: independent recomputation from raw per-seed values replays AF4's FAIL / joint superior (z = -5.2041 wikitext, -0.8966 arc_easy, -21.8830 lambada); every arm x metric mean within +/-2 combined stderrs; run integrity PASS (9/9 runs, freeze flags, deployed bytes, no NaN/inf); byte-identity false and treated as a provenance observation only per the frozen reproduction rule (user directive 2026-08-28). Verdict: experiments/AF4-R/verdict-R.md."
 conclusion: "CONFIRMED_FAIL (2026-08-28, EXP-AF-004 + EXP-AF-004-R): sequential freezing of T1 before learning T2 is materially INFERIOR to matched joint training at model.layers.0.mlp.down_proj under matched budget/storage/CE (wikitext +5.20σ, lambada +21.88σ for joint, reproduced under AF8 governance). The sequential-freeze hypothesis is closed; the curriculum may be retained only where simpler, never as a mechanism claim."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  CONFIRMED_NEGATIVE
+architectural_effect: |
+  NOT_SUPPORTED — sequential freezing of T1 before training T2 is materially inferior to matched joint training (wikitext +5.20σ, lambada +21.88σ in joint's favor). The curriculum hypothesis is closed; sequential training may be retained only where simpler, never as a mechanism claim.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "model.layers.0.mlp.down_proj"
+  damage: "n/a (sequential vs joint is a training-structure comparison at matched budget; both arms trained on the same base)"
+  severity: "n/a"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    v1 closure consolidates the sequential-vs-joint falsification; v2's progressive-QAT branch operates on a different structure (blockwise reconstruction, not plane-by-plane sequential freeze).

@@ -1,0 +1,282 @@
+# Experiment record — EXP-RPM-B1 — RPM-005 Budget Sweep at AF2-D site, D5p
+#
+# Preregistered 2026-09-02 BEFORE any run under this ID. Thresholds frozen.
+# Required by RPM-005 registered PASS rule (research/residual-pareto/claims/RPM-005.yaml):
+#   "PASS: At the Stage-2-confirmed combinations, T2 is Pareto-optimal at a
+#    budget <= 2 MB AND not Pareto-optimal at a budget >= 4 MB (relative-frontier
+#    improvement under tightening)."
+#   "FAIL: T2's Pareto region does not extend to budgets <= 2 MB, OR its
+#    relative position worsens monotonically as budget tightens."
+#
+# REQUIRES STAGE3-V1-FREEZE-EXCEPTION-SPEC.md to be committed FIRST. The
+# manifest enumerates knob choices that depend on the new CLI flags
+# (--t2-active-rows, --t2-active-cols, --t2-num-planes, --intN-column-mask,
+# --intN-group-size, --dense-bottleneck). No run starts until the driver
+# extension is merged and the Stage 3 v1 audit SHA is recorded.
+#
+# AUDIT NOTE (governance): The RPM-005 registered PASS rule is reproduced
+# verbatim in quantitative_thresholds below. A prior draft of this manifest
+# proposed a "monotone-rank-improvement" reformulation of the PASS rule for
+# the budgets where T2 is structurally infeasible (0.5, 1, 2 MB at the AF2-D
+# site). That reformulation was rejected per OPERATING-PLAN §3 ("claim
+# definitions are NOT altered to fit available evidence") on review
+# 2026-09-02. The registered rule is tested as-written; the FAIL clause is
+# expected to trigger on the structural infeasibility, and that verdict is
+# the honest outcome at this site.
+id: EXP-RPM-B1
+track: A
+subtrack: "RPM Stage 3 budget sweep (single site, D5p catastrophic damage)"
+tier: confirmation
+claims_addressed:
+  - RPM-005
+title: "RPM Stage 3 budget sweep at AF2-D site, D5p damage regime: test the RPM-005 registered PASS rule verbatim at 0.5, 1, 2, 4, 8 MB."
+owner: research-harness
+date_proposed: "2026-09-02"
+status: PROPOSED
+decision: null
+grade: null
+
+hypothesis: >
+  At the AF2-D site (model.layers.0.mlp.down_proj, OLMo-1B-0724-hf) with
+  D5p damage (TWN thr 0.6, group 128; base ppl ~697), apply the RPM-005
+  registered PASS rule verbatim and record what the rule finds.
+
+rationale: >
+  RPM-005 is the only RPM claim with NO executed evidence at any budget
+  other than the AF2-D ~4.2 MB anchor. Stage 1/1.5/2/4/5 are all at the
+  AF2-D geometry. EXP-RPM-B1 sweeps deployed bytes at 0.5, 1, 2, 4, 8 MB
+  per the registered rule and records what the registered rule finds.
+  The Stage 2 v2 driver extension precedent shows this kind of additive
+  CLI surface + per-mechanism resize is the right way to broaden the
+  evidence base without invalidating prior audits.
+
+revision: ""              # filled at RUN — commit hash of the Stage 3 v1
+                          # extended driver (parent = 230d0e7)
+run_namespace: "runs/r/EXP-RPM-B1/<timestamp>/<budget_label>/seed-00X/"
+environment: "legion; x86_64; 2x TITAN RTX; env-lock.txt recorded at run start. AF8 governance: new namespace per (budget, seed); fresh process per cell."
+
+model: allenai/OLMo-1B-0724-hf
+target_module: model.layers.0.mlp.down_proj
+target_site_dims: [8192, 2048]   # in_features=8192, out_features=2048 (AF2-D site, frozen)
+
+damage_ptq:
+  mechanism: >
+    Stage 1.5 TWN damage at the D5p threshold (thr 0.6, group 128).
+    Inherited from EXP-RPM-D5p manifest verbatim. Damage is applied
+    before adapter construction.
+  threshold: 0.6
+  group_size: 128
+  calibrate_norm: false
+  applies: true
+  base_state: damaged-PTQ applied to model.layers.0.mlp.down_proj
+  pre_train_eval_check: >
+    Per-seed pre-train eval must reproduce the EXP-RPM-T02-PROBE frozen
+    base ppl ~697 within +/-5%. Seeds that fall outside this band are
+    INVALIDATED and re-executed.
+
+# ----- BUDGET SWEEP ---------------------------------------------------------
+# Five budgets per the RPM-005 rule: 0.5, 1, 2, 4, 8 MB (all +/- 1% matched-bytes).
+budget_targets_MB: [0.5, 1.0, 2.0, 4.0, 8.0]
+matched_bytes_tolerance_pct: 1.0
+
+# ----- ARM × KNOB TABLE (preregistered) ------------------------------------
+# Per (arm, budget) cell, the knob choice that lands within +/- 1% of target
+# serialized bytes. Computed by `estimate_arm_bytes` from the Stage 3 v1 driver
+# extension. Actual byte count is measured post-train; any cell that drifts
+# beyond tolerance is INVALIDATED and re-executed with the next-knob choice.
+#
+# Marking convention: "infeasible" means the arm cannot physically reach the
+# target at this site given the resize knobs available (e.g., T2 at 0.5 MB
+# at out_features=2048 is below the 2-bpw packing floor). Infeasible cells
+# are NOT a verdict outcome; they are a physical fact the verdict reports.
+
+arm_knob_table:
+  t2_ternary:
+    0.5_MB:  { status: infeasible, reason: "below 2-bpw packing floor at out_features=2048 (min ~4.19 MB)" }
+    1.0_MB:  { status: infeasible, reason: "below 2-bpw packing floor at out_features=2048 (min ~4.19 MB)" }
+    2.0_MB:  { status: infeasible, reason: "below 2-bpw packing floor at out_features=2048 (min ~4.19 MB)" }
+    4.0_MB:  { status: native,     knobs: { t2_active_rows: 2048, t2_active_cols: 8192, t2_num_planes: 1 } }
+    8.0_MB:  { status: resize,     knobs: { t2_active_rows: 2048, t2_active_cols: 8192, t2_num_planes: 2 } }
+
+  int4_residual:
+    0.5_MB:  { status: resize, knobs: { intN_column_mask: 0.0625, intN_group_size: 1 } }   # ~0.52 MB
+    1.0_MB:  { status: resize, knobs: { intN_column_mask: 0.125,  intN_group_size: 1 } }   # ~1.05 MB
+    2.0_MB:  { status: resize, knobs: { intN_column_mask: 0.25,   intN_group_size: 1 } }   # ~2.10 MB
+    4.0_MB:  { status: resize, knobs: { intN_column_mask: 0.5,    intN_group_size: 1 } }   # ~4.19 MB
+    8.0_MB:  { status: infeasible, reason: "int4 at full output_rows is ~8.38 MB; cannot exceed without doubling" }
+
+  int8_residual:
+    0.5_MB:  { status: resize, knobs: { intN_column_mask: 0.03125, intN_group_size: 1 } }   # ~0.52 MB
+    1.0_MB:  { status: resize, knobs: { intN_column_mask: 0.0625,  intN_group_size: 1 } }   # ~1.05 MB
+    2.0_MB:  { status: resize, knobs: { intN_column_mask: 0.125,   intN_group_size: 1 } }   # ~2.10 MB
+    4.0_MB:  { status: resize, knobs: { intN_column_mask: 0.25,    intN_group_size: 1 } }   # ~4.19 MB
+    8.0_MB:  { status: infeasible, reason: "int8 at full output_rows is ~16.77 MB; 8 MB requires masking below 0.5 which breaks the design" }
+
+  lora:
+    0.5_MB:  { status: resize, knobs: { rank: 32 } }     # ~0.51 MB
+    1.0_MB:  { status: resize, knobs: { rank: 64 } }     # ~1.03 MB
+    2.0_MB:  { status: resize, knobs: { rank: 128 } }    # ~2.05 MB
+    4.0_MB:  { status: resize, knobs: { rank: 256 } }    # ~4.10 MB
+    8.0_MB:  { status: resize, knobs: { rank: 512 } }    # ~8.20 MB
+
+  dense_adapter:
+    0.5_MB:  { status: resize, knobs: { dense_bottleneck: 32 } }    # ~0.53 MB
+    1.0_MB:  { status: resize, knobs: { dense_bottleneck: 64 } }    # ~1.05 MB
+    2.0_MB:  { status: resize, knobs: { dense_bottleneck: 128 } }   # ~2.10 MB
+    4.0_MB:  { status: native, knobs: { dense_bottleneck: 192 } }   # ~3.93 MB native; native and on-budget
+    8.0_MB:  { status: resize, knobs: { dense_bottleneck: 384 } }   # ~7.86 MB
+
+# Untrained structural controls (one per arm, native geometry only — they
+# serve as the architecture-vs-training baseline at the AF2-D geometry).
+# Resizing the random arms does not change their semantic role; they remain
+# the "trained-vs-random" structural-prior baseline at the site where the
+# architecture carries information.
+untrained_controls:
+  - random_t2_ternary   # at native geometry (4.19 MB); no knob
+  - random_lora         # at rank=216 (the AF2-D native); no knob
+
+# ----- TRAINING RECIPE (inherited) ----------------------------------------
+training:
+  corpus: "wikitext-103 train split"
+  token_cache: "runs/r/EXP-RPM-B1/<ts>/<budget_label>/wikitext103_train_ids.npy (sha256 captured; AF8 independent re-tokenization per (budget, seed))"
+  optimizer: "SGD lr=1e-3 momentum=0.9 grad-clip=1.0"
+  objective: "next-token cross-entropy on the damaged base"
+  n_steps: 500
+  batch_size: 4
+  seq_len: 128
+  base_frozen: true
+  eval_dtype: "float16"
+  eval_tasks: ["wikitext", "arc_easy", "lambada_openai"]
+  eval_limit: null
+
+# ----- QUANTITATIVE THRESHOLDS (RPM-005 REGISTERED RULE, VERBATIM) -------
+# The PASS and FAIL rules below are reproduced verbatim from
+# research/residual-pareto/claims/RPM-005.yaml. Per OPERATING-PLAN §3,
+# claim definitions are NOT altered to fit available evidence. If the
+# FAIL clause triggers, that is an honest verdict against RPM-005 at this
+# site, not a basis for reinterpreting the rule. See the structural_finding
+# block at the end of this section.
+quantitative_thresholds:
+  id: EXP-RPM-B1-v1
+  pass:
+    - >
+      At the Stage-2-confirmed combinations, T2 is Pareto-optimal at a
+      budget <= 2 MB AND not Pareto-optimal at a budget >= 4 MB
+      (relative-frontier improvement under tightening). At the AF2-D site
+      with D5p damage, this is evaluated on the joint (3 capability x 5
+      cost B/F/O/M/L) vector with the RPM-001 comparator set.
+  pass_plus:
+    - >
+      PASS holds AND a monotone improvement of T2's rank in the
+      capability-recovered-per-MB ordering as budget decreases is observed
+      across the preregistered range. Capability per MB form is
+      E_B = (Q_corrected - Q_damaged) / deployed_MB, computed per metric,
+      NOT scalar-merged.
+  fail:
+    - >
+      EITHER T2's Pareto region does not extend to budgets <= 2 MB at the
+      AF2-D site, OR T2's relative position worsens monotonically as budget
+      tightens. This is the FAIL clause from RPM-005, reproduced verbatim.
+  structural_finding:
+    - >
+      T2's native 2-bpw packed format at out_features=2048 yields ~4.19 MB
+      minimum serialized bytes. The available resize knobs (active rows,
+      active cols, num_planes) cannot reduce T2 below this floor at this
+      site. Therefore the <= 2 MB clause of the PASS rule is structurally
+      unachievable at the AF2-D geometry with the current driver. The
+      verdict will record this structural finding; whether the rule itself
+      should be revised (e.g., tested at a site with smaller out_features
+      where T2 can hit <= 2 MB) is a separate governance decision per
+      OPERATING-PLAN §3, NOT encoded in this manifest.
+    - >
+      Per OPERATING-PLAN §3: a FAIL verdict here is NOT a basis for altering
+      the RPM-005 claim definition. If the structural infeasibility at this
+      site is interpreted as evidence that RPM-005 cannot be tested at the
+      AF2-D site, the corrective action is to preregister a separate
+      experiment at a smaller-dimension site, not to soften the PASS rule
+      applied here.
+
+decision_logic_summary: >
+  Run all 5 (budget) x 5 (arm) cells that are not marked infeasible, at
+  n=3 seeds each, at the AF2-D site with D5p damage. For T2, this is
+  2 budgets x 3 seeds = 6 trained runs. For int4/int8, 4 budgets x 3
+  seeds = 12 each. For lora, 5 budgets x 3 seeds = 15. For dense, 5
+  budgets x 3 seeds = 15. Total: 6 + 12 + 12 + 15 + 15 = 60 trained runs.
+  Plus 2 untrained controls x 3 seeds = 6 random runs. Grand total: 66
+  runs.
+
+  Per cell: pre-train eval check (D5p base ppl within +/-5% of 697),
+  training, post-train eval on (wikitext, arc_easy, lambada_openai),
+  cost-vector measurement on B (mandatory) and F (reported). O, M, L, E
+  are not measured in this stage per COST-VECTOR-v1.yaml (Stage 3 only
+  requires B and F; O/M deferred to Stage 4, L/E deferred to Stage 5).
+
+  Aggregate: per-budget Pareto front on (capability x cost B,F). Apply
+  the quantitative_thresholds PASS/FAIL rules verbatim. The structural
+  finding above (T2 infeasible at <= 2 MB at this site) will be recorded
+  in the verdict as a finding against the PASS rule; this is the
+  expected outcome of testing the rule at a site where the rule's
+  prerequisite (T2 occupancy at small budgets) is structurally absent.
+
+stop_conditions:
+  - "All 66 cells complete; aggregate.json produced per budget."
+  - "Any pre-train eval outside D5p ppl tolerance band -> that seed
+    INVALIDATED, re-execute."
+  - "Any matched-bytes tolerance violation -> INVALIDATED, re-execute
+    with next-knob choice from the estimator."
+  - "Any driver crash on a non-default knob combination -> that knob
+    choice is infeasible; the cell is reclassified to infeasibility
+    and the budget front is computed without it."
+
+budget: "Approximately 4 GPU-hours on legion. 60 trained runs at ~3 min
+each + 6 random runs at ~1 min each + warm cache and eval re-runs.
+Budget includes CAL re-checks on the 5 budgets (5 budgets x 1 seed x 1
+arm = 5 calibration runs at ~2 min each)."
+
+expected_artifacts:
+  - "per-cell: pre_train_eval.json, history.jsonl, eval.summary.json,
+    eval.full.json, adapter.npz + meta, cost_vector.json"
+  - "per-budget aggregate: runs/r/EXP-RPM-B1/<ts>/<budget>/aggregate.json
+    with the 5-arm Pareto table and capability-per-MB diagnostic."
+  - "stage aggregate: runs/r/EXP-RPM-B1/<ts>/aggregate.json with the
+    per-budget Pareto fronts and the registered-RPM-005-rule verdict."
+  - "provenance.json + env-lock.txt + driver.log + ARTIFACTS.json per
+    (budget, seed)."
+
+artifact_paths: []
+artifacts_manifest: "runs/r/EXP-RPM-B1/<ts>/ARTIFACTS.json"
+contamination_risks:
+  - "Token cache under runs/r/EXP-RPM-B1/<ts>/<budget>/; sha256 captured;
+    one writer per (budget, seed)."
+  - "AF8 governance: new namespace per cell, fresh process, independent
+    re-tokenization. The per-budget token cache is separate; sha256
+    identity is NOT expected across budgets."
+  - "Estimator vs actual byte count: the manifest's knob table is
+    derived from estimate_arm_bytes; if the post-train actual drifts
+    beyond +/-1%, the cell is INVALIDATED, not silently accepted."
+
+# ----- FREEZE EXCEPTION (driver extension required) -----------------------
+freeze_exception:
+  change: >
+    New driver CLI flags: --t2-active-rows, --t2-active-cols,
+    --t2-num-planes, --intN-column-mask, --intN-group-size,
+    --dense-bottleneck. New helper estimate_arm_bytes. New tests in
+    tests/test_af2_driver_extension_stage3.py. Specified in
+    research/residual-pareto/experiments/STAGE3-V1-FREEZE-EXCEPTION-SPEC.md.
+  justification: >
+    RPM-005's registered PASS rule requires per-mechanism resize knobs
+    that do not exist as CLI surfaces in the current driver. Without
+    the extension, no budget-sweep evidence is collectible at any
+    geometry other than the AF2-D native. The extension is additive
+    (all new flags have safe defaults that reproduce current behavior)
+    and follows the Stage 2 v2 precedent for bounded, tested additions
+    to the driver.
+  approved_by: "OPERATING-PLAN §6 + §7; user direction 2026-09-02 'Option B'; Stage 2 v2 spec as precedent."
+
+# ----- DECISION BLOCK (filled at DECIDE) -----------------------------------
+result_summary: ""
+confidence_and_reproduction: ""
+next_permitted_experiment: ""
+experiments_blocked: []
+conclusion: ""
+supersedes: null

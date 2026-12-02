@@ -1,0 +1,2027 @@
+# V1-EXPERIMENT-LEDGER — generated 2026-09-02 at v1 closure
+# Source: every experiment directory's manifest.yaml + verdict*.md (any variant).
+# Invalid runs are preserved; SCIENTIFIC_EVIDENCE=false, ENGINEERING_EVIDENCE=true.
+# Manifests with YAML syntax errors (pre-existing in repo) are flagged with
+# manifest_unparseable=true; their decision is read from verdict.md where present.
+#
+schema_version: 1
+generated_at: 2026-09-02 (v1 closure)
+experiment_count: 53
+valid_count: 45
+invalid_count: 1
+unknown_manifest_count: 7
+experiments:
+- id: EXP-AF-001
+  track: A
+  tier: confirmation
+  title: T1+T2 vs T1-continued at matched training budget (equal tokens, batches, data order, optimizer)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF1/manifest.yaml
+  claims_addressed:
+  - A-RP-001
+  model: ''
+  target_module: ''
+  seeds:
+  - 1
+  - 2
+  - 3
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability: wikitext word_perplexity (lower better), arc_easy acc (higher better), lambada_openai acc (higher better)
+    — full tasks, float16 eval, matching the EXP-A-001 reference ladder'
+  - 'diagnostic-only (NEVER acceptance): per-step training CE loss curves'
+  run_namespace_template: runs/a/EXP-AF-001/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF1/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-AF-001-D
+  track: A
+  tier: discovery
+  title: Damaged-start T1-only continuation vs T2 correction plane at matched budget (acceptance-bar item 1)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF1-D/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: FAIL
+  grade: B
+  verdict_decision: '**DECIDED FAIL.** Per suite doc §15''s downgrade instruction'
+  verdict_decision_full: '**DECIDED FAIL.** Per suite doc §15''s downgrade instruction
+
+    ("downgrade the conclusion appropriately rather than attempting to
+
+    rescue the architecture with additional complexity"): the T2
+
+    correction plane does NOT outperform the equal-budget T1-only
+
+    continuation at its evidenced site. Combined with EXP-RPM-T02
+
+    (T2 loses to int8 at matched storage on held-out tasks), the
+
+    correction mechanism''s evid'
+  verdict_grade: '*B** — clean execution, frozen bars applied, decisive'
+  verdict_run: runs/a/EXP-AF-001-D/20260830T222136Z/
+  verdict_date: '2026-08-30'
+  verdict_driver_sha: 8a0bb4c
+  verdict_filename: verdict.md
+  verdict_decision_class: DECIDED
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF1-D/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: medium
+- id: EXP-AF-001-R
+  track: A
+  tier: confirmation
+  title: Clean reproduction of EXP-AF-001 under AF8 governance (new namespace, frozen SHA, fresh process, independent token
+    cache)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF1-R/manifest.yaml
+  claims_addressed:
+  - A-RP-001
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/a/EXP-AF-001-R/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict-R.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF1-R/verdict-R.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-AF-002
+  track: A
+  tier: confirmation
+  title: T2 ternary vs INT4 / INT8 / LoRA / small dense adapter + random controls at matched deployed bytes (cost vector)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF2/manifest.yaml
+  claims_addressed:
+  - A-RP-002
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy
+  comparator_arms:
+  - id: t2_ternary
+    parameterized_forward: 'Resid = T2(ste(r)) where T2 is signed-{-1, 0, +1} via STE on a latent real-valued matrix of shape
+      (8192, 2048).
+
+      '
+    representation: '2 bpw signed ternary, packed 4 values per byte; per-row fp16 scale (8192 entries). Manifest header carries
+      sha256 of the packed file.
+
+      '
+    target_deployed_bytes: 4194404
+    cost_vector_note: T2 ternary, full layer; cheapest to deploy (1.58 bpw floor).
+  - id: int4_residual
+    parameterized_forward: 'Resid = T4(ste(r)) where T4 is signed-INT4 with per-row fp16 scale and per-row fp16 zero-point.
+
+      '
+    representation: '4 bpw signed INT4, packed 2 values per byte; per-row fp16 scale (8192) + per-row fp16 zero-point (8192).
+
+      '
+    column_mask_fraction: 0.5
+    target_deployed_bytes: 4194404
+    cost_vector_note: INT4 residual at 50% column mask to match t2_ternary footprint.
+  - id: int8_residual
+    parameterized_forward: 'Resid = T8(ste(r)) where T8 is signed-INT8 with per-row fp16 scale and per-row fp16 zero-point.
+
+      '
+    representation: '8 bpw signed INT8; per-row fp16 scale (8192) + per-row fp16 zero-point (8192).
+
+      '
+    column_mask_fraction: 0.25
+    target_deployed_bytes: 4194404
+    cost_vector_note: INT8 residual at 25% column mask to match t2_ternary footprint.
+  - id: lora
+    parameterized_forward: 'Resid = (x @ W_down) @ W_up where W_down: 2048 -> r, W_up: r -> 8192. Inserted as a parallel branch
+      on the layer.
+
+      '
+    rank: 216
+    representation: fp16 weights + zero metadata (pure fp16).
+    target_deployed_bytes: 4423680
+    cost_vector_note: r=216 fp16 LoRA at the same site; bytes 20480 * 216 = 4,419,840.
+  - id: dense_adapter
+    parameterized_forward: 'Resid = x @ W_down @ W_up where W_down: 2048 -> 192, W_up: 192 -> 8192. Inserted as a parallel
+      branch.
+
+      '
+    representation: fp16 weights.
+    target_deployed_bytes: 3932160
+    cost_vector_note: 192-rank bottleneck fp16 adapter at the same site; bytes ~(2048 * 192 + 192 * 8192) * 2 = 3,932,160.
+  untrained_controls:
+  - id: random_t2_ternary
+    parameterized_forward: Same as t2_ternary but weights drawn from a fixed seed and never trained.
+    representation: 2 bpw signed ternary, packed; per-row fp16 scale.
+    reported_in: untrained panel only (separate from trained summary)
+  - id: random_lora
+    parameterized_forward: Same as lora but W_down, W_up drawn from a fixed seed and never trained.
+    representation: fp16.
+    reported_in: untrained panel only (separate from trained summary)
+  primary_metrics: []
+  run_namespace_template: runs/a/EXP-AF-002/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF2/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-AF-002-D
+  track: A
+  tier: confirmation
+  title: Matched-storage tournament on a damaged-PTQ base (T1 = broken PTQ on the target module) under v2.3 cost-vector
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF2-D/manifest.yaml
+  claims_addressed:
+  - A-RP-002
+  - A-RP-003
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - id: t2_ternary
+    parameterized_forward: 'Resid = T2(ste(r)) on a latent real-valued matrix of shape (8192, 2048). Forward: y = base(x)
+      + adapter_scale * adapter_ternary(adapter_real). The BASE is the damaged ternary PTQ; adapter_scale and adapter_real
+      are the only trainable parameters.
+
+      '
+    target_deployed_bytes: 4194404
+  - id: int4_residual
+    parameterized_forward: 'Resid = T4(ste(r)) per-row signed-INT4 with per-row fp16 scale and zero-point.
+
+      '
+    column_mask_fraction: 0.5
+    target_deployed_bytes: 4194404
+  - id: int8_residual
+    parameterized_forward: 'Resid = T8(ste(r)) per-row signed-INT8 with per-row fp16 scale and zero-point.
+
+      '
+    column_mask_fraction: 0.25
+    target_deployed_bytes: 4194404
+  - id: lora
+    parameterized_forward: 'Resid = (x @ W_down) @ W_up where W_down: 2048 -> r=216, W_up: r=216 -> 8192.
+
+      '
+    rank: 216
+    target_deployed_bytes: 4423680
+  - id: dense_adapter
+    parameterized_forward: 'Resid = x @ W_down @ W_up where W_down: 2048 -> r=192, W_up: r=192 -> 8192.
+
+      '
+    rank: 192
+    target_deployed_bytes: 3932160
+  untrained_controls:
+  - id: random_t2_ternary
+    parameterized_forward: Same as t2_ternary but the latent r-matrix is drawn from np.random.seed(seed) and never trained.
+      The damaged base is the same; only the adapter latent is random.
+    reported_in: untrained panel only
+  - id: random_lora
+    parameterized_forward: Same as lora but W_down, W_up drawn from np.random.seed(seed) and never trained.
+    reported_in: untrained panel only
+  primary_metrics: []
+  run_namespace_template: runs/a/EXP-AF-002-D/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict-D.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF2-D/verdict-D.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-AF-002-R
+  track: A
+  tier: confirmation
+  title: Clean reproduction of EXP-AF-002 under AF8 governance (new namespace, frozen SHA, fresh process, independent token
+    cache)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF2-R/manifest.yaml
+  claims_addressed:
+  - A-RP-002
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/a/EXP-AF-002-R/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict-R.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF2-R/verdict-R.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-AF-003
+  track: A
+  tier: confirmation
+  title: Residual-init sigma matrix {0, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2} x seeds {11, 22, 33} on the AF2-D damaged-PTQ T2 recipe
+    — robustness classification ROBUST / MODERATELY SENSITIVE / FRAGILE
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF3/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds:
+  - 11
+  - 22
+  - 33
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability: wikitext word_perplexity (classification metric), arc_easy acc, lambada_openai acc (capability cross-check)'
+  - 'robustness statistics: per-level mean/std/min/max/failure rate, best/worst run, spread ratio (worst level mean ppl /
+    best)'
+  - 'diagnostic-only: per-step training CE loss curves'
+  run_namespace_template: runs/a/EXP-AF-003/<timestamp>/sigma-<sigma>/seed-0XX/t2_ternary/
+  status: DECIDED
+  decision: ROBUST
+  grade: A
+  verdict_decision: '**ROBUST.** Per the frozen escalation rule, this classification'
+  verdict_decision_full: '**ROBUST.** Per the frozen escalation rule, this classification
+
+    annotates the A-RP-002 CONFIRMED_PASS entry (method-level init
+
+    robustness + seed robustness); no claim state changes. The surviving
+
+    A-RP-002 phenomenon is NOT initialization-fragile at the AF2-D site;
+
+    per user steering (2026-08-28), AF6 (context robustness) is now much
+
+    more informative and is the next suite item.'
+  verdict_grade: '*A** — confirmation tier, 18/18 cells, frozen classification rules,'
+  verdict_run: runs/a/EXP-AF-003/20260828T142354Z/
+  verdict_date: '2026-08-28'
+  verdict_question: 'Is the AF2-D T2 correction recipe (A-RP-002 CONFIRMED_PASS recipe)
+
+    initialization-fragile? Matrix: residual-init σ ∈ {0, 1e-4, 3e-4,
+
+    1e-3, 3e-3, 1e-2} × seeds {11, 22, 33} = 18 cells (suite doc §6
+
+    verbatim), TWN-damaged frozen primary at
+
+    `model.layers.0.mlp.down_proj`, 500 steps matched CE, full 3-task
+
+    eval.'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF3/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-AF-004
+  track: A
+  tier: confirmation
+  title: Sequential freeze (T1 -> freeze -> T2) vs matched joint training of both correction-plane latents at equal total
+    budget and equal deployed storage (model.layers.0.mlp.down_proj, OLMo-1B-0724-hf)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF4/manifest.yaml
+  claims_addressed:
+  - A-RP-003
+  model: ''
+  target_module: ''
+  seeds:
+  - 1
+  - 2
+  - 3
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability: wikitext word_perplexity (lower better), arc_easy acc (higher better), lambada_openai acc (higher better)
+    — full tasks, float16 eval, matching the EXP-A-001 reference ladder'
+  - 'cost (reported, not a decision axis for this claim): deployed bytes per arm computed as packed ternary codes (2 bits/weight)
+    + per-group fp16 scales; training steps/tokens matched by construction; FLOPs/ops-per-token/memory-traffic/latency/energy
+    are OUT OF SCOPE (single-site curriculum question; the cost-vector program lives in the RPM experiments)'
+  - 'diagnostic-only (NEVER acceptance): per-stage training CE loss curves'
+  run_namespace_template: runs/a/EXP-AF-004/<timestamp>/seed-00X/<arm>/
+  status: DECIDED
+  decision: FAIL
+  grade: A-
+  verdict_decision: '**FAIL** — direction **joint superior**. Manifest fail clause 2 fires:'
+  verdict_decision_full: '**FAIL** — direction **joint superior**. Manifest fail clause 2 fires:
+
+    joint beats seq by >2 stderr-of-difference on wikitext ppl (+5.20σ)
+
+    and lambada_openai (+21.88σ). The PASS clause fails on all three
+
+    metrics. **A-RP-003 → PROVISIONAL_FAIL** (REPRODUCTION_REQUIRED).
+
+    The program''s T1 → freeze → T2 curriculum is not merely unnecessary
+
+    at this site — it is materially inferior to matched joint trai'
+  verdict_grade: '*A-** — confirmation tier, n=3 seeds, preregistered thresholds,'
+  verdict_run: runs/a/EXP-AF-004/20260828T121414Z/
+  verdict_date: '2026-08-28'
+  verdict_filename: verdict.md
+  verdict_decision_class: DECIDED
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF4/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-AF-004-R
+  track: A
+  tier: confirmation
+  title: Clean reproduction of EXP-AF-004 under AF8 governance (new namespace, frozen SHA, fresh process, independent token
+    cache, independently generated eval output)
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF4-R/manifest.yaml
+  claims_addressed:
+  - A-RP-003
+  model: ''
+  target_module: ''
+  seeds:
+  - 1
+  - 2
+  - 3
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability: wikitext word_perplexity, arc_easy acc, lambada_openai acc — full tasks, float16 eval (frozen ladder)'
+  - 'diagnostic-only: per-stage training CE loss curves'
+  run_namespace_template: runs/a/EXP-AF-004-R/<timestamp>/seed-00X/<arm>/ (inside the detached worktree ~/TORUS-af4r on legion)
+  status: DECIDED
+  decision: REPRODUCED
+  grade: A
+  verdict_decision: '**REPRODUCED.** EXP-AF-004''s verdict stands under AF8 governance.'
+  verdict_decision_full: '**REPRODUCED.** EXP-AF-004''s verdict stands under AF8 governance.
+
+    **A-RP-003 → CONFIRMED_FAIL**: sequentially freezing T1 before
+
+    learning T2 is materially inferior to matched joint training at the
+
+    AF site (model.layers.0.mlp.down_proj, OLMo-1B-0724-hf) under matched
+
+    budget, storage, and objective. The sequential-freeze hypothesis is
+
+    closed; the curriculum may be retained only where simpler, never '
+  verdict_run: runs/a/EXP-AF-004-R/20260828T132030Z/
+  verdict_date: '2026-08-28'
+  verdict_filename: verdict-R.md
+  verdict_decision_class: REPRODUCED
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF4-R/verdict-R.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCED_AF8
+  interpretive_weight: high
+- id: EXP-AF-006
+  track: A
+  tier: confirmation
+  title: Is the T2 recovery a general representation/training effect or an artifact of the 128-token training window and the
+    wikitext-103 corpus? Context matrix seq_len {16, 128, 256} (token-matched) x corpus matrix {wikitext-103, openwebtext}
+    on the AF2-D recipe.
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF6/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds:
+  - 1
+  - 2
+  - 3
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability (frozen ladder): wikitext ppl, arc_easy, lambada_openai'
+  - 'corpus ppl (new path, sanity-gated): corpus_ppl on owt test (both directions at seq=128) and wikitext-103 test (verification
+    pass only)'
+  - 'diagnostic-only: per-step training CE loss curves'
+  run_namespace_template: runs/a/EXP-AF-006/<timestamp>/<regime>/seed-00X/t2_ternary/
+  status: INVALID
+  decision: INVALID
+  grade: null
+  verdict_date: '2026-08-28'
+  verdict_filename: verdict-INVALID.md
+  verdict_status_line: INVALID — no experiment cells were run. Record retained
+  verdict_decision_class: INVALID
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF6/verdict-INVALID.md
+  validity: INVALID
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  INVALID_REASON: 'verification-gate miscalibration)
+
+
+    **Date:** 2026-08-28
+
+    **Status:** INVALID — no experiment cells were run. Record retained
+
+    per OPERATING-PLAN §6 (corrections get new IDs; the old record is
+
+    retained).'
+  reproduction_status: NOT_APPLICABLE_INVALID
+  interpretive_weight: low (engineering only)
+- id: EXP-AF-006b
+  track: A
+  tier: confirmation
+  title: EXP-AF-006b. Is the T2 recovery a general representation/training effect or an artifact of the 128-token training
+    window and the wikitext-103 corpus? Context matrix seq_len {16, 128, 256} (token-matched) x corpus matrix {wikitext-103,
+    openwebtext} on the AF2-D recipe.
+  manifest_path: research/track-a-residual-ternary/residual-falsification/experiments/AF6b/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds:
+  - 1
+  - 2
+  - 3
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability (frozen ladder): wikitext ppl, arc_easy, lambada_openai'
+  - 'corpus ppl (new path, sanity-gated): corpus_ppl on owt test (both directions at seq=128) and wikitext-103 test (verification
+    pass only)'
+  - 'diagnostic-only: per-step training CE loss curves'
+  run_namespace_template: runs/a/EXP-AF-006b/<timestamp>/<regime>/seed-00X/t2_ternary/
+  status: DECIDED
+  decision: DECIDED
+  grade: A
+  verdict_decision: '**DECIDED — the AF2-D T2 recovery is a general'
+  verdict_decision_full: "**DECIDED — the AF2-D T2 recovery is a general\nrepresentation/training effect at the tested regimes**,\
+    \ not a\n128-window or wikitext-corpus artifact. Robustness annotations for\nthe A-RP-002 CONFIRMED_PASS entry (third\
+    \ bullet):\n\n1. init-robust (EXP-AF-003: ROBUST);\n2. seed-robust (EXP-AF-003, EXP-AF-006b reference cells);\n3. **context/corpus-robust\
+    \ (EXP-AF-006b): window regimes {16, 128,\n   256} and"
+  verdict_grade: '*A** — confirmation tier, 12/12 cells, frozen thresholds evaluated'
+  verdict_run: runs/a/EXP-AF-006b/20260828T162141Z/
+  verdict_date: '2026-08-28'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/residual-falsification/experiments/AF6b/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-A-001
+  track: A
+  tier: confirmation
+  title: Reproduce FP16 and PTQ baselines under v2 provenance
+  manifest_path: research/baselines/EXP-A-001/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds:
+  - 0
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability: arc_easy acc, lambada_openai acc, wikitext word_perplexity'
+  - per-task lm-eval stderr (CI basis for CP0.3)
+  run_namespace_template: runs/a/EXP-A-001/<timestamp>/ on legion
+  status: DECIDED
+  decision: PASS
+  grade: null
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/baselines/EXP-A-001/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: high
+- id: EXP-A-011
+  track: A
+  tier: discovery
+  title: Per-layer PTQ sensitivity map for OLMo-1B (q/k/v/o, MLP, embed, head)
+  manifest_path: research/track-a-residual-ternary/EXP-A-011/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds:
+  - 0
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability: arc_easy acc (with stderr), wikitext word_perplexity (with stderr)'
+  - 'diagnostic-only (NEVER acceptance): teacher/logit KL divergence vs FP16 reference, mean L2 weight error, fraction of
+    weight that survives ternarization (mean(|w|)/scale)'
+  run_namespace_template: runs/a/EXP-A-011/<timestamp>/ on legion
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict.md
+  verdict_status_line: DECIDED
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/EXP-A-011/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: medium
+- id: EXP-A-03x
+  track: A
+  tier: discovery
+  title: T1+T2 single-correction-plane pipeline sanity check on the worst-tolerance layer
+  manifest_path: research/track-a-residual-ternary/EXP-A-03x/manifest.yaml
+  claims_addressed:
+  - A-RP-001
+  model: ''
+  target_module: ''
+  seeds:
+  - 0
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - wikitext word_perplexity (downstream)
+  - arc_easy acc (downstream)
+  - training-log KL to the FP16 teacher (diagnostic only; never acceptance)
+  run_namespace_template: runs/a/EXP-A-03x/<timestamp>
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict.md
+  verdict_status_line: DECIDED
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/track-a-residual-ternary/EXP-A-03x/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: medium
+- id: EXP-A-H1
+  track: A
+  tier: ''
+  title: 'EXP-A-H1. Ternary STE training of OPT-125M from its PRETRAINED weights with matched arms: standard ternary vs native
+    rotated (Hadamard) ternary parameterization. Identical architecture/data/ optimizer/schedule/budget; the rotation is the
+    only axis.'
+  manifest_path: research/track-a5-hadamard/EXP-A-H1/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds:
+  - 7
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - 'capability (frozen ladder, eval_lm.py): wikitext ppl, arc_easy, lambada_openai — materialized-W_eff checkpoints'
+  - 'training diagnostics (reported, never decision): per-step CE loss, gradient conditioning proxy per linear (||g||_2 /
+    ||g||_1 of the latent-weight gradient, sampled at steps 100/500/1000), ternary code-flip rate (100-step windows), throughput
+    (tokens/s), peak VRAM'
+  - 'systems (reported): deployed bytes per arm (packed ternary + scales formula), training FLOPs (6 x N x tokens, both arms)'
+  run_namespace_template: ''
+  status: DECIDED
+  decision: FAIL
+  grade: B
+  verdict_decision: '**DECIDED FAIL.** Per CP3.2 ("preregistered advantage without'
+  verdict_decision_full: '**DECIDED FAIL.** Per CP3.2 ("preregistered advantage without
+
+    breaching kill criteria → CONFIRMED_PASS after reproduction; else
+
+    FAIL, Hadamard line closes with H-POST"): **the Hadamard line
+
+    closes with H-POST.** A-RP-HAD → PROVISIONAL_FAIL (the manifest''s
+
+    pre-registered transition for a bar miss).
+
+
+    Observation recorded WITHOUT rescue (post-hoc analysis forbidden by
+
+    §6): at this site/budget/recipe '
+  verdict_grade: '*B** — discovery tier, decisive falsification, clean integrity,'
+  verdict_run: runs/a/EXP-A-H1/20260830T151743Z/
+  verdict_date: '2026-08-30'
+  verdict_question: 'Does native Hadamard-rotated ternary training (rotation geometry built
+
+    into the parameterization from the start of quantization-aware
+
+    training) beat standard ternary training at matched budget on a small
+
+    model? (Track A2 v2 H-NATIVE; A-RP-HAD v1; CP3.2.)'
+  verdict_filename: verdict.md
+  verdict_decision_class: DECIDED
+  verdict_prior_runs_line: 20260829T201327Z, 20260829T224005Z, 20260830T125059Z —
+  verdict_path: research/track-a5-hadamard/EXP-A-H1/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: medium
+  supersedes: '  - run: "runs/a/EXP-A-H1/20260829T201327Z (legion)"'
+- id: EXP-A4-001
+  track: A
+  tier: discovery
+  title: H2 discovery — heterogeneous precision vs uniform low-bit allocation (hostile first experiment)
+  manifest_path: research/track-a4-heterogeneous-precision/experiments/EXP-A4-001/manifest.yaml
+  claims_addressed:
+  - A-RP-HET
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: PREREGISTERED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: DISCOVERY_OR_CONFIRMATION_NOT_REPRODUCED
+  interpretive_weight: medium
+  supersedes: '  - timestamp: ''20260831T124547Z'''
+- id: EXP-RPM-AF2D-CONFIRM-V7
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-AF2D-CONFIRM-V7/manifest.yaml
+  claims_addressed:
+  - A-RP-LRN
+  - A-RP-TSP
+  - damaged_base
+  - t2_ternary
+  - lora
+  - random_t2_ternary
+  - random_lora
+  - '3'
+  - '3'
+  - '3'
+  - net
+  - '"runs/r/EXP-RPM-AF2D-CONFIRM-V7/{timestamp}/threshold-{thr}/seed-{n}/{arm}/{eval.summary.json,eval.full.json,adapter.npz,cost.json,cost_vector.json,pre_train_eval.json}"'
+  - '"runs/r/EXP-RPM-AF2D-CONFIRM-V7/{timestamp}/aggregate.json'
+  - '"runs/r/EXP-RPM-AF2D-CONFIRM-V7/{timestamp}/ARTIFACTS.json'
+  - '"research/residual-pareto/experiments/STAGE2-V7-CONFIRMATION-SUMMARY.json"'
+  - '"research/residual-pareto/experiments/EXP-RPM-AF2D-CONFIRM-V7/verdict.md"'
+  - Stage
+  - v6
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: while scanning a simple key
+  verdict_date: '2026-08-26'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-AF2D-CONFIRM-V7/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-AF2D-GAUSS-CAL
+  track: A
+  tier: discovery
+  title: Stage 2 v2 per-site Gaussian CAL — model.layers.0.mlp.down_proj
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-AF2D-GAUSS-CAL/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: ABORTED — CAL NOT QUALIFYING (span=2.2587070951063897, bands=2). The damage axis on model.layers.0.mlp.down_proj
+    under the preregistered Gaussian σ values is too narrow to satisfy the registered QUALIFYING rule (≥3 distinct reproducibility
+    bands AND ≥2 ppl-unit span).
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-AF2D-SEVERITY
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-AF2D-SEVERITY/manifest.yaml
+  claims_addressed:
+  - A-RP-TSP
+  - A-RP-LRN
+  - '"runs/r/EXP-RPM-AF2D-SEVERITY/{timestamp}/threshold-{thr}/seed-{n}/{arm}/{eval.summary.json,eval.full.json,adapter.npz,cost.json,cost_vector.json}"'
+  - '"runs/r/EXP-RPM-AF2D-SEVERITY/{timestamp}/threshold-{thr}/seed-{n}/{arm}/pre_train_eval.json'
+  - '"runs/r/EXP-RPM-AF2D-SEVERITY/{timestamp}/aggregate.json"'
+  - '"runs/r/EXP-RPM-AF2D-SEVERITY/{timestamp}/ARTIFACTS.json"'
+  - '"research/residual-pareto/experiments/STAGE2-V6-AF2D-SEVERITY-SUMMARY.json"'
+  - '"research/residual-pareto/experiments/EXP-RPM-AF2D-SEVERITY/verdict.md"'
+  - Stage
+  - Stage
+  - 'A-RP-TSP:'
+  - 'A-RP-LRN:'
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: mapping values are not allowed here
+  verdict_date: 2026-08-25/26
+  verdict_driver_sha: 34aa581
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-AF2D-SEVERITY/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-B1
+  track: A
+  tier: confirmation
+  title: 'RPM Stage 3 budget sweep at AF2-D site, D5p damage regime: test the RPM-005 registered PASS rule verbatim at 0.5,
+    1, 2, 4, 8 MB.'
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-B1/manifest.yaml
+  claims_addressed:
+  - RPM-005
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-B1/<timestamp>/<budget_label>/seed-00X/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-CAL
+  track: A
+  tier: discovery
+  title: 'Threshold->ppl mapping for the AF2-D layer (and 3 transfer layers): no residual training'
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-CAL/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-CAL/<timestamp>/threshold-<value>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_run: '2026-08-24T00:09:24Z'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-CAL/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D0
+  track: A
+  tier: discovery
+  title: RPM Stage 1 damage sweep (one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D0/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D0/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_driver_sha: 692e8ee
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-D0/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D0p
+  track: A
+  tier: confirmation
+  title: RPM Stage 1.5 damage sweep (observed-ppl axis, one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D0p/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D0p/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-D1
+  track: A
+  tier: discovery
+  title: RPM Stage 1 damage sweep (one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D1/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D1/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_driver_sha: 692e8ee
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-D1/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D1p
+  track: A
+  tier: confirmation
+  title: RPM Stage 1.5 damage sweep (observed-ppl axis, one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D1p/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D1p/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-D2
+  track: A
+  tier: discovery
+  title: RPM Stage 1 damage sweep (one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D2/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D2/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_driver_sha: 692e8ee
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-D2/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D2p
+  track: A
+  tier: confirmation
+  title: RPM Stage 1.5 damage sweep (observed-ppl axis, one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D2p/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D2p/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-D3
+  track: A
+  tier: discovery
+  title: RPM Stage 1 damage sweep (one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D3/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D3/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_driver_sha: 692e8ee
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-D3/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D3p
+  track: A
+  tier: confirmation
+  title: RPM Stage 1.5 damage sweep (observed-ppl axis, one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D3p/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D3p/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-D4
+  track: A
+  tier: discovery
+  title: RPM Stage 1 damage sweep (one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D4/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D4/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_driver_sha: 692e8ee
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-D4/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D4p
+  track: A
+  tier: confirmation
+  title: RPM Stage 1.5 damage sweep (observed-ppl axis, one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D4p/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D4p/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-D5
+  track: A
+  tier: discovery
+  title: RPM Stage 1 damage sweep (one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D5/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D5/<timestamp>/seed-00X/<arm>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_driver_sha: 692e8ee
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-D5/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-D5p
+  track: A
+  tier: confirmation
+  title: RPM Stage 1.5 damage sweep (observed-ppl axis, one regime)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-D5p/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.0.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-D5p/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-DAMAGE-MAP-V2
+  track: A
+  tier: confirmation (with calibration phase)
+  title: 'Stage 3 v2 — AF2-D damage-mechanism envelope map: TWN vs Gaussian vs MagnitudePrune vs Dropout'
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-DAMAGE-MAP-V2/manifest.yaml
+  claims_addressed:
+  - A-RP-LRN
+  - A-RP-TSP
+  - A-RP-MECHANISM (informal, post v1)
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_date: '2026-08-27'
+  verdict_filename: verdict.md
+  verdict_status_line: Confirmed in Stage 3 v1 (commit 84a4dad). Unchanged by Stage 3 v2.
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-DAMAGE-MAP-V2/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-DAMAGE-TYPE-001
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-DAMAGE-TYPE-001/manifest.yaml
+  claims_addressed:
+  - A-RP-LRN
+  - A-RP-TSP
+  - TWN
+  - TWN
+  - TWN
+  - TWN
+  - TWN
+  - Gaussian
+  - Gaussian
+  - Gaussian
+  - Gaussian
+  - Gaussian
+  - BAND-3
+  - BAND-4
+  - BAND-1
+  - '"runs/r/EXP-RPM-DAMAGE-TYPE-001/{timestamp}/stage_b_tournament/{calibrated_cell_id}/seed-{n}/{arm}/eval.summary.json"'
+  - '"research/residual-pareto/experiments/EXP-RPM-DAMAGE-TYPE-001/calibration_table.md"'
+  - '"research/residual-pareto/experiments/EXP-RPM-DAMAGE-TYPE-001/verdict.md"'
+  - Hypothesis
+  - The
+  - The
+  - The
+  - '"Track'
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: while parsing a block mapping
+  verdict_date: '2026-08-26'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-DAMAGE-TYPE-001/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L0-Q-GAUSS-CAL
+  track: A
+  tier: discovery
+  title: Stage 2 v2 per-site Gaussian CAL — model.layers.0.self_attn.q_proj
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L0-Q-GAUSS-CAL/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: ABORTED — CAL NOT QUALIFYING (span=0.1536611301693469, bands=1). The damage axis on model.layers.0.self_attn.q_proj
+    under the preregistered Gaussian σ values is too narrow to satisfy the registered QUALIFYING rule (≥3 distinct reproducibility
+    bands AND ≥2 ppl-unit span).
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L0-V-GAUSS
+  track: A
+  tier: discovery
+  title: Stage 2 v2 tournament — model.layers.0.self_attn.v_proj @ sigma=0.2
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L0-V-GAUSS/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L0-V-GAUSS-CAL
+  track: A
+  tier: discovery
+  title: Stage 2 v2 per-site Gaussian CAL — model.layers.0.self_attn.v_proj
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L0-V-GAUSS-CAL/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: DECIDED — CAL QUALIFYING at span=20070.3948, 4 distinct reproducibility bands. Tournament EXP-RPM-L0-V-GAUSS launched
+    at the preregistered middle-band σ.
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L15
+  track: A
+  tier: confirmation
+  title: RPM Stage 2 layer sweep — MLP down_proj, late (layer 15)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.15.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-L15/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-L15-CAL
+  track: A
+  tier: calibration
+  title: Stage 2 per-site CAL — MLP down_proj, late (layer 15)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15-CAL/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.15.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: ''
+  comparator_arms:
+  - t2_ternary
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-L15-CAL/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L15-GAUSS
+  track: A
+  tier: discovery
+  title: Stage 2 v2 tournament — model.layers.15.mlp.down_proj @ sigma=0.2
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15-GAUSS/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L15-GAUSS-CAL
+  track: A
+  tier: discovery
+  title: Stage 2 v2 per-site Gaussian CAL — model.layers.15.mlp.down_proj
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15-GAUSS-CAL/manifest.yaml
+  claims_addressed: []
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: DECIDED — CAL QUALIFYING at span=3.4848, 3 distinct reproducibility bands. Tournament EXP-RPM-L15-GAUSS launched
+    at the preregistered middle-band σ.
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L15-GAUSS-V3
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15-GAUSS-V3/manifest.yaml
+  claims_addressed:
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/seed-{n}/{arm}/eval.summary.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/seed-{n}/{arm}/adapter.npz'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/seed-{n}/{arm}/cost.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/seed-{n}/{arm}/cost_vector.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/aggregate.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/ARTIFACTS.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/per_arm/{arm}/eval_summary.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V3/{timestamp}/per_arm/{arm}/eval_full.json'
+  - 'A-RP-002.yaml:'
+  - Stage
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: while scanning a simple key
+  verdict_date: '2026-08-25'
+  verdict_driver_sha: 34aa581
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-L15-GAUSS-V3/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L15-GAUSS-V4
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15-GAUSS-V4/manifest.yaml
+  claims_addressed:
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/seed-{n}/{arm}/eval.summary.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/seed-{n}/{arm}/adapter.npz'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/seed-{n}/{arm}/cost.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/seed-{n}/{arm}/cost_vector.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/aggregate.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/ARTIFACTS.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/per_arm/{arm}/eval_summary.json'
+  - '"runs/r/EXP-RPM-L15-GAUSS-V4/{timestamp}/per_arm/{arm}/eval_full.json'
+  - Stage
+  - Stage
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: while scanning a simple key
+  verdict_date: '2026-08-25'
+  verdict_driver_sha: 34aa581
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-L15-GAUSS-V4/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L15-TWN-V5
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L15-TWN-V5/manifest.yaml
+  claims_addressed:
+  - '"runs/r/EXP-RPM-L15-TWN-V5-CAL/{timestamp}/threshold-<value>/seed-{n}/pre_train_eval.json'
+  - '"runs/r/EXP-RPM-L15-TWN-V5-CAL/{timestamp}/aggregate.json'
+  - '"runs/r/EXP-RPM-L15-TWN-V5/{timestamp}/seed-{n}/{arm}/eval.summary.json'
+  - '"runs/r/EXP-RPM-L15-TWN-V5/{timestamp}/seed-{n}/{arm}/adapter.npz'
+  - '"runs/r/EXP-RPM-L15-TWN-V5/{timestamp}/aggregate.json'
+  - '"runs/r/EXP-RPM-L15-TWN-V5/{timestamp}/ARTIFACTS.json'
+  - Stage
+  - Stage
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: while scanning a simple key
+  verdict_date: '2026-08-25'
+  verdict_driver_sha: 34aa581
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-L15-TWN-V5/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-L8
+  track: A
+  tier: confirmation
+  title: RPM Stage 2 layer sweep — MLP down_proj, middle (layer 8)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L8/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.8.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  untrained_controls:
+  - random_t2_ternary
+  - random_lora
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-L8/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-L8-CAL
+  track: A
+  tier: calibration
+  title: Stage 2 per-site CAL — MLP down_proj, middle (layer 8)
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-L8-CAL/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-006
+  model: allenai/OLMo-1B-0724-hf
+  target_module: model.layers.8.mlp.down_proj
+  seeds: []
+  n_steps: 500
+  training_objective: ''
+  comparator_arms:
+  - t2_ternary
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-L8-CAL/<timestamp>/af2d/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_path: null
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-SITE-DISCOVERY
+  track: A
+  tier: discovery
+  title: Track B condition-4 site-discovery sweep — CAL-only second-site search
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-SITE-DISCOVERY/manifest.yaml
+  claims_addressed:
+  - RPM-006
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: NO_SECOND_SITE
+  grade: B
+  verdict_decision: '**DECIDED NO_SECOND_SITE.** Zero candidates under the frozen rule'
+  verdict_decision_full: "**DECIDED NO_SECOND_SITE.** Zero candidates under the frozen rule\n(QUALIFYING ∧ max ppl ≥ 100).\
+    \ Recorded without rescue:\n\n- The correction phenomenon requires catastrophic damage (the AF2-D\n  TWN band is base\
+    \ ppl 88–697). NO grid site reaches ppl 100 under\n  either mechanism; the closest is twn-v-L0 at 74.0 (thr=0.9, a\n \
+    \ non-monotonic TWN×attention map).\n- Depth gradient, strongest yet observed: c"
+  verdict_grade: '*B** — discovery tier, decisive null, clean integrity, frozen rules'
+  verdict_run: runs/r/EXP-RPM-SITE-DISCOVERY/20260830T175339Z/
+  verdict_date: '2026-08-30'
+  verdict_driver_sha: dfbd260
+  verdict_question: 'Does the AF2-D correction phenomenon have a second site — a
+
+    CAL-qualifying layer category under independently calibrated damage
+
+    where the damaged base can hold a correction (ppl ≥ 100) — inside
+
+    the preregistered evidence-bounded grid? (User steering 2026-08-30:
+
+    narrow purpose; CAL may return NO second site; no grid expansion on
+
+    a null.)'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_prior_runs_line: '`20260830T174505Z` INVALID (launcher execution defect — concurrent workers per GPU → CUDA OOM
+    on the reference cells; design untouched, recorded in the manifest `prior_runs`).'
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-SITE-DISCOVERY/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+  supersedes: '  - timestamp: ''20260830T174505Z'''
+- id: EXP-RPM-SYS
+  track: ''
+  tier: ''
+  title: ''
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-SYS/manifest.yaml
+  claims_addressed:
+  - nsys
+  - nvidia-smi
+  - Patched
+  - t2_ternary
+  - int4_residual
+  - int8_residual
+  - lora
+  - dense_adapter
+  - random_t2_ternary
+  - random_lora
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: ''
+  decision: null
+  grade: null
+  manifest_unparseable: true
+  manifest_yaml_error: mapping values are not allowed here
+  verdict_date: '2026-08-25'
+  verdict_driver_sha: 6b9bd8f
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-SYS/verdict.md
+  validity: UNKNOWN_MANIFEST_YAML_ERROR
+  SCIENTIFIC_EVIDENCE: false
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+- id: EXP-RPM-T01
+  track: R
+  tier: confirmation
+  title: Stage 4 task robustness — AF5 held-out capability on AF2-D @ D1p seed-001
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-T01/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - A-RP-002
+  model: ''
+  target_module: ''
+  seeds:
+  - 1
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics:
+  - hellaswag acc_norm
+  - winogrande acc
+  - boolq acc
+  - openbookqa acc_norm
+  - wikitext ppl (reused)
+  - arc_easy acc_norm (reused)
+  - lambada_openai acc (reused)
+  run_namespace_template: runs/r/EXP-RPM-T01/<timestamp>/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_date: '2026-08-25'
+  verdict_driver_sha: eb90ccb
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-T01/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-T02
+  track: R
+  tier: confirmation
+  title: AF5 tournament at D5p — held-out capability of trained T2 vs controls under catastrophic TWN damage
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-T02/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - A-RP-LRN
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/r/EXP-RPM-T02/<timestamp>/
+  status: DECIDED
+  decision: FAIL
+  grade: B
+  verdict_decision: '**DECIDED FAIL.** Frozen rule: PASS iff ALL four hold; r3 missed'
+  verdict_decision_full: '**DECIDED FAIL.** Frozen rule: PASS iff ALL four hold; r3 missed
+
+    0/4. **Track B condition 3 remains BLOCKED** — now with correct
+
+    evidence: held-out-task value exists (T2 ≫ random at D5p) but is
+
+    below the preregistered AF5 threshold (T2 loses to int8 on every
+
+    held-out task).'
+  verdict_grade: '*B** — clean confirmation-tier execution, decisive threshold'
+  verdict_run: runs/r/EXP-RPM-T02/20260830T211744Z/
+  verdict_date: '2026-08-30'
+  verdict_driver_sha: 230d0e7
+  verdict_question: 'Does trained T2 show task-relevant value on held-out tasks above the
+
+    frozen AF5 threshold, at a regime where the damaged base actually
+
+    loses held-out capability? (Track B condition 3.)'
+  verdict_filename: verdict.md
+  verdict_decision_class: DECIDED
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-T02/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+- id: EXP-RPM-T02-PROBE
+  track: R
+  tier: discovery
+  title: AF5-regime probe — where does held-out capability actually degrade on the damaged base?
+  manifest_path: research/residual-pareto/experiments/EXP-RPM-T02-PROBE/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - A-RP-LRN
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: null
+  training_objective: ''
+  comparator_arms: []
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: ''
+  status: DECIDED
+  decision: REGIMES_FOUND_D5p
+  grade: B
+  verdict_decision: '**DECIDED REGIMES_FOUND.** Frozen selection rule (largest summed'
+  verdict_decision_full: '**DECIDED REGIMES_FOUND.** Frozen selection rule (largest summed
+
+    drop, tie → more severe): **D5p** (TWN thr 0.6, base ppl 697.29,
+
+    summed drop 0.3959 — hellaswag 0.2358, boolq 0.093, winogrande
+
+    0.0671, openbookqa 0.058). The AF5 tournament (EXP-RPM-T02) is
+
+    preregistered separately at D5p with the frozen T01 thresholds and
+
+    the sha256-pinned Stage 1.5 D5p adapters.'
+  verdict_grade: '*B** — discovery tier; decisive; the INVALID gate fired exactly as'
+  verdict_run: runs/r/EXP-RPM-T02-PROBE/20260830T204622Z/
+  verdict_date: '2026-08-30'
+  verdict_driver_sha: 7ca7cfa
+  verdict_question: 'Where does the damaged base actually lose held-out capability, so
+
+    the AF5 tournament (Track B condition 3) can be run where the
+
+    correction has room to act? (User steering chain 2026-08-30.)'
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_prior_runs_line: '`20260830T201326Z` INVALID (verification-gate'
+  verdict_path: research/residual-pareto/experiments/EXP-RPM-T02-PROBE/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: medium
+  supersedes: '  - timestamp: ''20260830T201326Z'''
+- id: EXP-RPM-000
+  track: A
+  tier: confirmation
+  title: 'G-RPM-0 reference lock: freeze AF2-D driver + env + reproduce both the damaged starting state and the trained T2
+    correction'
+  manifest_path: research/residual-pareto/experiments/RPM-000/manifest.yaml
+  claims_addressed:
+  - RPM-001
+  - RPM-002
+  - RPM-003
+  - RPM-004
+  - RPM-005
+  - RPM-006
+  model: ''
+  target_module: ''
+  seeds: []
+  n_steps: 500
+  training_objective: next-token cross-entropy on the damaged base
+  comparator_arms:
+  - id: t2_ternary
+    parameterized_forward: 'Identical to AF2-D''s t2_ternary arm. Resid = T2(ste(r)) on a latent real-valued matrix of shape
+      (8192, 2048). Forward: y = base(x) + adapter_scale * adapter_ternary(adapter_real). The BASE is the damaged ternary
+      PTQ; adapter_scale and adapter_real are the only trainable parameters.
+
+      '
+    target_deployed_bytes: 4194404
+  untrained_controls: []
+  primary_metrics: []
+  run_namespace_template: runs/r/RPM-000/<timestamp>/seed-00X/
+  status: PROPOSED
+  decision: null
+  grade: null
+  verdict_filename: verdict.md
+  verdict_decision_class: UNKNOWN
+  verdict_path: research/residual-pareto/experiments/RPM-000/verdict.md
+  validity: VALID
+  SCIENTIFIC_EVIDENCE: true
+  ENGINEERING_EVIDENCE: true
+  reproduction_status: REPRODUCTION_RUN
+  interpretive_weight: high
+

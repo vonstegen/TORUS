@@ -30,3 +30,20 @@ history:
     cause: "EXP-AF-001-R (git 4238568, run 20260822T233000Z, AF8 governance: new namespace, frozen revision 39be76c, fresh process, independently generated token cache auditator with SHA fingerprints for every input shard, identity confirmed). Reproduces AF1 byte-for-byte on every per-seed value: wikitext ppl 14.10 vs 14.10, arc_easy 0.649 vs 0.649, lambada 0.618 vs 0.618; (B-A) stderr-of-difference +9.09 / -2.23 / -6.24 (identical to AF1). The equal-training-time branch closes permanently; A-RP-002 (equal-storage tournament) and A-RP-003 (sequential vs joint) remain UNTESTED and are unaffected by this transition."
     cause: "EXP-AF-001 (AF1 equal-training-budget control, git 39be76c, n=3 seeds, matched CE under identical batches/optimizer/budget) PASS-FAIL inconclusive on the positive side, decisively wrong on the negative: T1+T2 loses to T1-continued on every capability metric (wikitext ppl +9.09 stderr in favor of A, arc_easy -2.23, lambada_openai -6.24). Strong evidence under the FAIL bar. v2.3 lifecycle: confirmation-tier ≥3-seed result with matched control can promote TESTING -> PROVISIONAL_FAIL in one step; REPRODUCTION_REQUIRED is set at the same transition; CONFIRMED_FAIL only after an AF8-style clean reproduction (EXP-AF-001-R, new namespace, frozen SHA, fresh process, independent token cache, independently generated eval output). Track B B1 stays locked under both possible outcomes."
 conclusion: "CONFIRMED_FAIL at matched training-time budget (EXP-AF-001, git 39be76c; EXP-AF-001-R, git 4238568). The AF8 governance reproduction was byte-identical per seed. The equal-training-time branch closes permanently; the residual-plane representation itself is unaffected by A-RP-001's outcome and is now evaluated under the v2.3 storage/compute Pareto axis via EXP-AF-002 (A-RP-002). Track B B1 oracle gating stays locked under OPERATING-PLAN §5 v2.3 prerequisite rewrite: A-RP-002 PROVISIONAL_PASS, AF5 task-relevant T2 above threshold, and an AF8-clean CONFIRMED state on at least one of A-RP-002/003."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  CONFIRMED_NEGATIVE
+architectural_effect: |
+  NOT_SUPPORTED — the equal-training-time control (T1+T2 vs T1-continued at matched budget) closed permanently via EXP-AF-001/001-R. The residual-plane representation itself is unaffected; A-RP-001 does not bear on whether T2 is learnable information, only on whether it is worth the budget.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "model.layers.0.mlp.down_proj (and any tested site, since the control is budget-matched across architectures)"
+  damage: "none (pristine FP16 base; control is matched budget, not damage)"
+  severity: "n/a"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    v1 closure consolidates the CONFIRMED_FAIL verdict with the program's full negative architecture evidence; no additional interpretation is licensed.

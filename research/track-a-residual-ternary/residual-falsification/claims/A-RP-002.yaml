@@ -64,3 +64,20 @@ history:
     transition: "INTERPRETATION SUPERSEDED by A-RP-TSP + A-RP-LRN decomposition (claim_version 2)"
     cause: "H-RPM-FRAMEWORK-PROPOSAL: per user direction (Option 1), the original A-RP-002 composite is preserved for auditability under the original definition but its mechanistic interpretation is now decomposed. The TSP axis (T2 vs random_lora) and the LRN axis (T2 vs random_t2) have different empirical support; A-RP-002's CONFIRMED_PASS should NOT be read as proof that both axes passed. Track B gating updated to depend on A-RP-LRN, not A-RP-002."
 conclusion: "CONFIRMED_PASS under the original composite definition. Mechanistic interpretation superseded by decomposition into A-RP-TSP (ternary structural prior: PROVISIONAL_PASS at multiple regimes) and A-RP-LRN (learning adds value: REGIME_CONDITIONAL, positive at AF2-D TWN damage, null or inverted elsewhere)."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  CONFIRMED_POSITIVE_NARROW
+architectural_effect: |
+  NARROW_MECHANISM_ONLY — the original composite CONFIRMED_PASS is preserved for auditability, but the mechanistic interpretation is now decomposed into A-RP-TSP (structural prior) and A-RP-LRN (learning adds value). At matched deployed-bytes on a calibrated FP16 base, T2 ties within ±1σ of fp16 dense_adapter; on the AF2-D damaged-PTQ base, T2 PASSes the architecture-vs-training-signal test decisively. Site-local annotation per EXP-RPM-SITE-DISCOVERY: catastrophic damage exists only at layer-0 sites (L0-down TWN, L0-v Gaussian sigma>=0.5); NO_SECOND_SITE in the searched grid. The PASS bar reproduces; the PASS+ bar softens under AF2-R's seed-variance correction.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "model.layers.0.mlp.down_proj ONLY (site-local per EXP-RPM-SITE-DISCOVERY)"
+  damage: "TWN (PASS+ at thr 0.7 on damaged base; PASS at calibrated FP16 base)"
+  severity: "thr in [0.7, 1.0] (catastrophic damage band)"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md; A-RP-TSP, A-RP-LRN decomposition"
+  reason: |
+    the CONFIRMED_PASS can be misread as architecture endorsement; the decomposition + site-local annotation make the actual scope clear.

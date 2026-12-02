@@ -28,3 +28,20 @@ history:
   - date: "2026-08-26"
     transition: "PROVISIONAL_PASS -> CONFIRMED_AT_AF2D_TWN_BAND"
     cause: "EXP-RPM-AF2D-SEVERITY (Stage 2 v6, commit afbef3d-pre): 5 thresholds {0.6, 0.7, 0.8, 0.9, 1.0} × 5 arms × 3 seeds = 105 cells. T2 vs random_lora >=+2 sigma on all 3 capability metrics at every threshold (z-scores 53-1355 sigma on wikitext, 11-26 sigma on arc_easy, 53-198 sigma on lambada_openai). The TSP operating band at AF2-D TWN damage-severity is the full preregistered range. State renamed to CONFIRMED_AT_AF2D_TWN_BAND because the claim is now confirmed at a specific site/damage-type band, not yet confirmed across all sites/damage types."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  REGIME_CONDITIONAL
+architectural_effect: |
+  NARROW_MECHANISM_ONLY — the T2 ternary structural prior (2-bit packed + per-row fp16 scale) beats random_lora by ≥+2σ on every capability metric at the AF2-D TWN band (Stage 2 v6: z 53-1355 on wikitext, 11-26 on arc_easy, 53-198 on lambada). The TSP axis is positive even where LRN fails (L15 Gaussian sigma=0.5, sigma=1.0). Scope: AF2-D TWN severity and L15 Gaussian only; not a universal ternary prior claim.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "model.layers.0.mlp.down_proj (Stage 2 v6) + model.layers.15.mlp.down_proj (Stage 2 v3/v4)"
+  damage: "TWN at AF2-D; Gaussian at L15"
+  severity: "AF2-D TWN thr in [0.6, 1.0]; L15 Gaussian sigma in {0.2, 0.5, 1.0}"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    the TSP CONFIRMATION is site-local and damage-type-specific; v1 closure records this scope explicitly.

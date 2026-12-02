@@ -86,3 +86,20 @@ history:
       Verdict: research/residual-pareto/experiments/EXP-RPM-T02/
       verdict.md."
 conclusion: "The LRN axis is REGIME_CONDITIONAL across site/damage-type combinations but CONFIRMED_AT_AF2D_TWN_BAND specifically: at AF2-D TWN damage-severity {0.6, 0.7, 0.8, 0.9, 1.0}, trained T2 dramatically recovers capability (ppl 30->18) while random T2 does not (ppl 80-680). The LRN operating band at AF2-D TWN is the full preregistered range. Damage TYPE (TWN vs Gaussian vs held-out tasks) is the relevant axis for LRN absence; damage MAGNITUDE within a single damage type does not modulate LRN. Track B adaptive precision can now proceed within the AF2-D TWN band; extrapolation to other regimes is unsupported by current evidence."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  REGIME_CONDITIONAL
+architectural_effect: |
+  NARROW_MECHANISM_ONLY — learning adds value beyond the random T2 structural prior at the AF2-D TWN band {thr 0.6-1.0} (Stage 2 v6 / v7 with two independent seed sets, z +10 to +1687σ; held-out-task extension at D5p: hellaswag +21.76σ). At L15 down_proj under Gaussian damage the axis is null (sigma 0.20, 0.50) or inverted (sigma 1.00 — T2 loses to random on 2/3 metrics). The LRN operating band is the AF2-D TWN damage-type only; cross-mechanism generalization is not supported.
+scope:
+  model: "allenai/OLMo-1B-0724-hf"
+  site: "model.layers.0.mlp.down_proj (LRN positive at this site; NOT tested at other sites beyond L15 Gaussian which returned null/inverted)"
+  damage: "TWN (positive); Gaussian (null or inverted at L15)"
+  severity: "AF2-D TWN: thr in [0.6, 1.0]; held-out tasks at D5p (TWN thr 0.6, ppl 697)"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    the CONFIRMED_AT_AF2D_TWN_BAND status could be misread as a global LRN claim; the v1 disposition names the band explicitly and excludes Gaussian/L15, held-out non-D5p, and other sites.

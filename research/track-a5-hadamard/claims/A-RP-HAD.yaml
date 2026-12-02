@@ -88,3 +88,20 @@ conclusion: "H-NATIVE falsified at the tested site/budget/recipe
   Hadamard line closes with H-POST per CP3.2. Reopening requires a
   NEW experiment ID with a preregistered account of the
   train/downstream disagreement."
+
+# ----------------------------------------------------------------------------
+# V1 TERMINAL DISPOSITION (added 2026-09-02 at v1-closure; see TORUS-V1-FINAL-REPORT.md)
+# ----------------------------------------------------------------------------
+v1_final_disposition: |
+  CONFIRMED_NEGATIVE
+architectural_effect: |
+  NOT_SUPPORTED — H-NATIVE falsified at the tested site/budget/recipe. EXP-A-H1 valid run 4 (1000/1000 steps, Grade B decisive falsification, parity gate PASS, materialize cross-check 0.0001/0.0002 nats) produced hadamard wikitext ppl ratio 1.045 (> 0.97 frozen bar) despite better train loss (7.231 vs 7.280) and better arc_easy (+0.017). Per CP3.2 the Hadamard line closes with H-POST. The three prior INVALID runs are engineering evidence (driver/recipe defects caught by parity gate, materialize cross-check, conditioning proxy, grad probe) and are preserved in the V1-EXPERIMENT-LEDGER with SCIENTIFIC_EVIDENCE=false. Large-model Hadamard runs stay locked until a small-model CONFIRMED_PASS, which is now unreachable without a new preregistered line.
+scope:
+  model: "facebook/opt-125m"
+  site: "all Linear layers (model is small; rotation geometry is parameterization-wide)"
+  damage: "n/a (no damage; H-NATIVE is a from-scratch training structure)"
+  severity: "EXP-A-H1: 200M tokens/arm on openwebtext (pre-run amendment from 500M); 1000 steps; 8 GPU-h cap"
+superseded_interpretation:
+  by: "TORUS-V1-FINAL-REPORT.md"
+  reason: |
+    PROVISIONAL_FAIL was the pre-valid-run state; the valid run DECIDED FAIL is the basis. Train/downstream disagreement is documented in CROSS-PROGRAM-SYNTHESIS as a cross-program pattern, not as a Hadamard-specific concern.
